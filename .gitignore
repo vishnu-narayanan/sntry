@@ -1,0 +1,7 @@
+sntry
+*.exe
+*.dll
+*.so
+*.dylib
+*.swp
+dist/
