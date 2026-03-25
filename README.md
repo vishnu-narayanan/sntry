@@ -18,11 +18,39 @@ A fast incident triage CLI for [Sentry](https://sentry.io). Built for engineers 
 
 ## Install
 
+### Download binary (no Go required)
+
+Download the latest binary for your platform from the [Releases page](https://github.com/vishnu-narayanan/sntry/releases):
+
+```bash
+# Linux (amd64)
+curl -L https://github.com/vishnu-narayanan/sntry/releases/latest/download/sntry-linux-amd64 -o sntry
+chmod +x sntry
+sudo mv sntry /usr/local/bin/
+
+# Linux (arm64)
+curl -L https://github.com/vishnu-narayanan/sntry/releases/latest/download/sntry-linux-arm64 -o sntry
+chmod +x sntry
+sudo mv sntry /usr/local/bin/
+
+# macOS (Apple Silicon)
+curl -L https://github.com/vishnu-narayanan/sntry/releases/latest/download/sntry-darwin-arm64 -o sntry
+chmod +x sntry
+sudo mv sntry /usr/local/bin/
+
+# macOS (Intel)
+curl -L https://github.com/vishnu-narayanan/sntry/releases/latest/download/sntry-darwin-amd64 -o sntry
+chmod +x sntry
+sudo mv sntry /usr/local/bin/
+```
+
+### With Go
+
 ```bash
 go install github.com/vishnu-narayanan/sntry@latest
 ```
 
-Or build from source:
+### From source
 
 ```bash
 git clone https://github.com/vishnu-narayanan/sntry.git
