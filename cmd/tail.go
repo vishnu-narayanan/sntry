@@ -17,7 +17,7 @@ var tailCmd = &cobra.Command{
 	Short: "Live-tail errors from a project (polls for new issues)",
 	Example: `  sntry tail -p my-project
   sntry tail -p my-project --poll 10s --query "level:error"
-  sntry tail -p external-karzoun --poll 5s`,
+  sntry tail -p another-project --poll 5s`,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		query, _ := cmd.Flags().GetString("query")
 		pollStr, _ := cmd.Flags().GetString("poll")

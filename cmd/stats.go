@@ -14,7 +14,7 @@ var statsCmd = &cobra.Command{
 	Short: "Show error rate timeline for a project",
 	Example: `  sntry stats -p my-project --since 1h --resolution 5m
   sntry stats -p my-project --since 24h
-  sntry stats -p external-karzoun --since 6h`,
+  sntry stats -p another-project --since 6h`,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		if flagProject == "" {
 			return fmt.Errorf("--project is required for stats")

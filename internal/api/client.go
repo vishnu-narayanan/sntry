@@ -12,9 +12,10 @@ import (
 )
 
 type Client struct {
-	cfg    *config.Config
-	http   *http.Client
-	Org    string
+	cfg        *config.Config
+	http       *http.Client
+	Org        string
+	projectIDs map[string]string // slug -> numeric ID cache
 }
 
 func NewClient(cfg *config.Config, org string) *Client {
@@ -27,7 +28,8 @@ func NewClient(cfg *config.Config, org string) *Client {
 		http: &http.Client{
 			Timeout: 30 * time.Second,
 		},
-		Org: o,
+		Org:        o,
+		projectIDs: make(map[string]string),
 	}
 }
 
@@ -61,11 +63,53 @@ func (c *Client) get(path string, params url.Values) ([]byte, http.Header, error
 	return body, resp.Header, nil
 }
 
+// resolveProjectID converts a project slug to its numeric ID.
+// If the input is already numeric, it's returned as-is.
+func (c *Client) resolveProjectID(slug string) (string, error) {
+	if slug == "" {
+		return "", nil
+	}
+	// Already numeric
+	if isNumeric(slug) {
+		return slug, nil
+	}
+	// Check cache
+	if id, ok := c.projectIDs[slug]; ok {
+		return id, nil
+	}
+	// Fetch from API
+	body, _, err := c.get(fmt.Sprintf("projects/%s/%s/", c.Org, slug), nil)
+	if err != nil {
+		return "", fmt.Errorf("could not resolve project '%s': %w", slug, err)
+	}
+	var proj struct {
+		ID string `json:"id"`
+	}
+	if err := json.Unmarshal(body, &proj); err != nil {
+		return "", err
+	}
+	c.projectIDs[slug] = proj.ID
+	return proj.ID, nil
+}
+
+func isNumeric(s string) bool {
+	for _, r := range s {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return len(s) > 0
+}
+
 // ListIssues returns issues for the org with search/sort/filtering.
 func (c *Client) ListIssues(project, query, sort, statsPeriod string, limit int) ([]Issue, error) {
 	params := url.Values{}
 	if project != "" {
-		params.Set("project", project)
+		projectID, err := c.resolveProjectID(project)
+		if err != nil {
+			return nil, err
+		}
+		params.Set("project", projectID)
 	}
 	if query != "" {
 		params.Set("query", query)
